@@ -644,7 +644,8 @@ namespace Unity.DemoTeam.Hair
 							var attachmentTarget = settingsSkinning.rootsAttachTarget;
 							if (attachmentTarget != null && attachmentTarget.isActiveAndEnabled && attachmentTarget.executeOnGPU)
 							{
-								hash.Append(attachmentTarget.GetInstanceID());
+								var attachmentTargetId = attachmentTarget.GetEntityId();
+								hash.Append(ref attachmentTargetId);
 							}
 						}
 					}
@@ -1207,7 +1208,7 @@ namespace Unity.DemoTeam.Hair
 						rparams.sceneCullingMask = gameObject.sceneCullingMask;
 						rparams.overrideSceneCullingMask = true;
 #if UNITY_2023_2_OR_NEWER
-						rparams.instanceID = this.GetInstanceID();
+						rparams.entityId = this.GetEntityId();
 #endif
 					}
 
