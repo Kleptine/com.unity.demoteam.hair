@@ -29,7 +29,6 @@ namespace Unity.DemoTeam.Hair
 
 		[LineHeader("Materials")]
 
-		public Shader defaultBuiltin;
 		public Shader defaultCustom;
 		public Shader defaultHDRP;
 		public Shader defaultURP;
