@@ -50,7 +50,7 @@ namespace Unity.DemoTeam.Hair
 		{
 			switch (pipelineLabel)
 			{
-				case PipelineLabel.Builtin: return HairSimResources.Load().defaultBuiltin;
+				case PipelineLabel.Builtin: return HairSimResources.Load().defaultCustom;
 				case PipelineLabel.Custom: return HairSimResources.Load().defaultCustom;
 				case PipelineLabel.HDRP: return HairSimResources.Load().defaultHDRP;
 				case PipelineLabel.URP: return HairSimResources.Load().defaultURP;
