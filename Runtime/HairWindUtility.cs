@@ -9,7 +9,7 @@ namespace Unity.DemoTeam.Hair
 		public bool TryGetComponentData(Component component, ref HairWind.RuntimeData data)
 			=> HairWind.TryGetComponentData(component, ref data);
 
-		public int ResolveDataHandle(in HairWind.RuntimeData data)
+		public ulong ResolveDataHandle(in HairWind.RuntimeData data)
 			=> data.xform.handle;
 		public float ResolveDataDistance(in HairWind.RuntimeData data, in Vector3 p)
 			=> HairWindUtility.SdWind(p, data);

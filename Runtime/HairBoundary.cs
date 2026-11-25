@@ -47,7 +47,7 @@ namespace Unity.DemoTeam.Hair
 
 		public struct RuntimeTransform
 		{
-			public int handle;
+			public ulong handle;
 			public Matrix4x4 matrix;
 		}
 
@@ -89,9 +89,9 @@ namespace Unity.DemoTeam.Hair
 		//--------------------
 		// runtime conversion
 
-		public static RuntimeData GetRuntimeCapsule(CapsuleCollider collider) => GetRuntimeCapsule(collider.GetInstanceID(), collider.transform, collider.center, collider.direction, collider.height, collider.radius);
-		public static RuntimeData GetRuntimeCapsule(Transform transform, in SettingsCapsule settings) => GetRuntimeCapsule(transform.GetInstanceID(), transform, Vector3.zero, (int)settings.direction, settings.height, settings.radius);
-		public static RuntimeData GetRuntimeCapsule(int handle, Transform transform, in Vector3 center, int axis, float height, float radius)
+		public static RuntimeData GetRuntimeCapsule(CapsuleCollider collider) => GetRuntimeCapsule(EntityId.ToULong(collider.GetEntityId()), collider.transform, collider.center, collider.direction, collider.height, collider.radius);
+		public static RuntimeData GetRuntimeCapsule(Transform transform, in SettingsCapsule settings) => GetRuntimeCapsule(EntityId.ToULong(transform.GetEntityId()), transform, Vector3.zero, (int)settings.direction, settings.height, settings.radius);
+		public static RuntimeData GetRuntimeCapsule(ulong handle, Transform transform, in Vector3 center, int axis, float height, float radius)
 		{
 			var lossyScaleAbs = transform.lossyScale.Abs();
 			var lossyScaleAbsPlanar = Vector3.Scale(lossyScaleAbs, s_planar[axis]);
@@ -122,9 +122,9 @@ namespace Unity.DemoTeam.Hair
 			};
 		}
 
-		public static RuntimeData GetRuntimeSphere(SphereCollider collider) => GetRuntimeSphere(collider.GetInstanceID(), collider.transform, collider.center, collider.radius);
-		public static RuntimeData GetRuntimeSphere(Transform transform, in SettingsSphere settings) => GetRuntimeSphere(transform.GetInstanceID(), transform, Vector3.zero, settings.radius);
-		public static RuntimeData GetRuntimeSphere(int handle, Transform transform, in Vector3 center, float radius)
+		public static RuntimeData GetRuntimeSphere(SphereCollider collider) => GetRuntimeSphere(EntityId.ToULong(collider.GetEntityId()), collider.transform, collider.center, collider.radius);
+		public static RuntimeData GetRuntimeSphere(Transform transform, in SettingsSphere settings) => GetRuntimeSphere(EntityId.ToULong(transform.GetEntityId()), transform, Vector3.zero, settings.radius);
+		public static RuntimeData GetRuntimeSphere(ulong handle, Transform transform, in Vector3 center, float radius)
 		{
 			var lossyScaleAbs = transform.lossyScale.Abs();
 			var lossyScaleAbsMax = lossyScaleAbs.CMax();
@@ -152,8 +152,8 @@ namespace Unity.DemoTeam.Hair
 			};
 		}
 
-		public static RuntimeData GetRuntimeTorus(Transform transform, in SettingsTorus settings) => GetRuntimeTorus(transform.GetInstanceID(), transform, Vector3.zero, (int)settings.axis, settings.radiusAxis, settings.radiusRing);
-		public static RuntimeData GetRuntimeTorus(int handle, Transform transform, in Vector3 center, int axis, float radiusAxis, float radiusRing)
+		public static RuntimeData GetRuntimeTorus(Transform transform, in SettingsTorus settings) => GetRuntimeTorus(EntityId.ToULong(transform.GetEntityId()), transform, Vector3.zero, (int)settings.axis, settings.radiusAxis, settings.radiusRing);
+		public static RuntimeData GetRuntimeTorus(ulong handle, Transform transform, in Vector3 center, int axis, float radiusAxis, float radiusRing)
 		{
 			var lossyScaleAbs = transform.lossyScale.Abs();
 			var lossyScaleAbsMax = lossyScaleAbs.CMax();
@@ -185,9 +185,9 @@ namespace Unity.DemoTeam.Hair
 			};
 		}
 
-		public static RuntimeData GetRuntimeCube(BoxCollider collider) => GetRuntimeCube(collider.GetInstanceID(), collider.transform, collider.center, collider.size);
-		public static RuntimeData GetRuntimeCube(Transform transform, in SettingsCube settings) => GetRuntimeCube(transform.GetInstanceID(), transform, Vector3.zero, settings.size);
-		public static RuntimeData GetRuntimeCube(int handle, Transform transform, in Vector3 center, in Vector3 size)
+		public static RuntimeData GetRuntimeCube(BoxCollider collider) => GetRuntimeCube(EntityId.ToULong(collider.GetEntityId()), collider.transform, collider.center, collider.size);
+		public static RuntimeData GetRuntimeCube(Transform transform, in SettingsCube settings) => GetRuntimeCube(EntityId.ToULong(transform.GetEntityId()), transform, Vector3.zero, settings.size);
+		public static RuntimeData GetRuntimeCube(ulong handle, Transform transform, in Vector3 center, in Vector3 size)
 		{
 			var lossyScaleAbs = transform.lossyScale.Abs();
 
@@ -222,10 +222,10 @@ namespace Unity.DemoTeam.Hair
 		}
 
 #if HAS_PACKAGE_DEMOTEAM_MESHTOSDF
-		public static RuntimeData GetRuntimeSDF(SDFTexture sdfComponent) => GetRuntimeSDF(sdfComponent.transform.GetInstanceID(), sdfComponent.transform, sdfComponent.sdf, sdfComponent.voxelBounds.size);
+		public static RuntimeData GetRuntimeSDF(SDFTexture sdfComponent) => GetRuntimeSDF(EntityId.ToULong(sdfComponent.transform.GetEntityId()), sdfComponent.transform, sdfComponent.sdf, sdfComponent.voxelBounds.size);
 #endif
-		public static RuntimeData GetRuntimeSDF(Transform transform, in SettingsSDF settings) => GetRuntimeSDF(transform.GetInstanceID(), transform, settings.kSDFTexture, settings.kSDFWorldSize);
-		public static RuntimeData GetRuntimeSDF(int handle, Transform transform, Texture sdfTexture, in Vector3 sdfWorldSize)
+		public static RuntimeData GetRuntimeSDF(Transform transform, in SettingsSDF settings) => GetRuntimeSDF(EntityId.ToULong(transform.GetEntityId()), transform, settings.kSDFTexture, settings.kSDFWorldSize);
+		public static RuntimeData GetRuntimeSDF(ulong handle, Transform transform, Texture sdfTexture, in Vector3 sdfWorldSize)
 		{
 			var sdfTextureResolution = Vector3.one;
 			{	
@@ -273,7 +273,7 @@ namespace Unity.DemoTeam.Hair
 				type = RuntimeData.Type.SDF,
 				xform = new RuntimeTransform
 				{
-					handle = transform.GetInstanceID(),
+					handle = EntityId.ToULong(transform.GetEntityId()),
 					matrix = Matrix4x4.TRS(transform.position, transform.rotation, sdfWorldSize.CMul(sdfWorldScale)) * Matrix4x4.Translate(-0.5f * Vector3.one),
 				},
 				shape = new RuntimeShape

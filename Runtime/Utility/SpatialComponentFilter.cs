@@ -11,8 +11,24 @@ namespace Unity.DemoTeam.Hair
 		bool TryGetData(TComponent component, ref TData data);
 		bool TryGetComponentData(Component component, ref TData data);
 
-		int ResolveDataHandle(in TData data);
+		ulong ResolveDataHandle(in TData data);
 		float ResolveDataDistance(in TData data, in Vector3 p);
+	}
+
+	struct VolumeSortKey : IComparable<VolumeSortKey>
+	{
+		public uint distance;
+		public ulong handle;
+		public int index;
+
+		public int CompareTo(VolumeSortKey other)
+		{
+			if (distance != other.distance)
+				return distance.CompareTo(other.distance);
+			if (handle != other.handle)
+				return handle.CompareTo(other.handle);
+			return index.CompareTo(other.index);
+		}
 	}
 
 	public static class SpatialComponentFilter<TComponent, TData, TFn> where TComponent : MonoBehaviour where TData : struct where TFn : ISpatialComponentProxy<TComponent, TData>
@@ -22,13 +38,13 @@ namespace Unity.DemoTeam.Hair
 		static Collider[] s_managedColliders = new Collider[MAX_OVERLAP_COUNT];
 		static List<TComponent> s_managedComponents = new List<TComponent>();
 
-		static HashSet<int> s_gatherMask = new HashSet<int>();
+		static HashSet<ulong> s_gatherMask = new HashSet<ulong>();
 		static List<TData> s_gatherList = new List<TData>();
 		static List<TData> s_gatherListVolume = new List<TData>();
 
 		static TFn s_fn;
 
-		static void FilterDirect(TComponent component, HashSet<int> mask, List<TData> list, ref TData data)
+		static void FilterDirect(TComponent component, HashSet<ulong> mask, List<TData> list, ref TData data)
 		{
 			if (component == null || component.isActiveAndEnabled == false)
 				return;
@@ -46,7 +62,7 @@ namespace Unity.DemoTeam.Hair
 			}
 		}
 
-		static void FilterDerived(Component component, HashSet<int> mask, List<TData> list, ref TData data)
+		static void FilterDerived(Component component, HashSet<ulong> mask, List<TData> list, ref TData data)
 		{
 			if (component == null)
 				return;
@@ -110,9 +126,9 @@ namespace Unity.DemoTeam.Hair
 				// sort and append
 				unsafe
 				{
-					using (var sortedIndices = new NativeArray<ulong>(s_gatherListVolume.Count, Allocator.Temp))
+					using (var sortedIndices = new NativeArray<VolumeSortKey>(s_gatherListVolume.Count, Allocator.Temp))
 					{
-						var sortedIndicesPtr = (ulong*)sortedIndices.GetUnsafePtr();
+						var sortedIndicesPtr = (VolumeSortKey*)sortedIndices.GetUnsafePtr();
 
 						var captureOrigin = volumeBounds.center;
 						var captureExtent = volumeBounds.extents.Abs().CMax();
@@ -130,19 +146,19 @@ namespace Unity.DemoTeam.Hair
 								}
 							}
 
-							var sortDistance = ((ulong)volumeSortValue) << 48;
-							var sortHandle = (((ulong)s_fn.ResolveDataHandle(s_gatherListVolume[i])) << 16) & 0xffffffff0000uL;
-							var sortIndex = ((ulong)i) & 0xffffuL;
+							sortedIndicesPtr[i] = new VolumeSortKey
 							{
-								sortedIndicesPtr[i] = sortDistance | sortHandle | sortIndex;
-							}
+								distance = volumeSortValue,
+								handle = s_fn.ResolveDataHandle(s_gatherListVolume[i]),
+								index = i,
+							};
 						}
 
 						sortedIndices.Sort();
 
 						for (int i = 0; i != s_gatherListVolume.Count; i++)
 						{
-							var index = (int)(sortedIndicesPtr[i] & 0xffffuL);
+							var index = sortedIndicesPtr[i].index;
 							{
 								s_gatherList.Add(s_gatherListVolume[index]);
 							}

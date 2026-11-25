@@ -1618,7 +1618,7 @@ namespace Unity.DemoTeam.Hair
 
 			// update boundaries
 			using (var bufRemap = new NativeArray<int>(Conf.MAX_BOUNDARIES, Allocator.Temp, NativeArrayOptions.ClearMemory))
-			using (var bufHandle = new NativeArray<int>(Conf.MAX_BOUNDARIES, Allocator.Temp, NativeArrayOptions.ClearMemory))
+			using (var bufHandle = new NativeArray<ulong>(Conf.MAX_BOUNDARIES, Allocator.Temp, NativeArrayOptions.ClearMemory))
 			using (var bufMatrix = new NativeArray<Matrix4x4>(Conf.MAX_BOUNDARIES, Allocator.Temp, NativeArrayOptions.ClearMemory))
 			using (var bufMatrixA = new NativeArray<Matrix4x4>(Conf.MAX_BOUNDARIES, Allocator.Temp, NativeArrayOptions.ClearMemory))
 			using (var bufMatrixQ = new NativeArray<Quaternion>(Conf.MAX_BOUNDARIES, Allocator.Temp, NativeArrayOptions.ClearMemory))
@@ -1630,7 +1630,7 @@ namespace Unity.DemoTeam.Hair
 				unsafe
 				{
 					var ptrRemap = (int*)bufRemap.GetUnsafePtr();
-					var ptrHandle = (int*)bufHandle.GetUnsafePtr();
+					var ptrHandle = (ulong*)bufHandle.GetUnsafePtr();
 					var ptrMatrix = (Matrix4x4*)bufMatrix.GetUnsafePtr();
 					var ptrMatrixA = (Matrix4x4*)bufMatrixA.GetUnsafePtr();
 					var ptrMatrixQ = (Quaternion*)bufMatrixQ.GetUnsafePtr();
@@ -1665,7 +1665,7 @@ namespace Unity.DemoTeam.Hair
 								type = HairBoundary.RuntimeData.Type.Shape,
 								xform = new HairBoundary.RuntimeTransform()
 								{
-									handle = i++,
+									handle = (ulong)i++,
 									matrix = b.Transform
 								}
 							});
@@ -1782,7 +1782,7 @@ namespace Unity.DemoTeam.Hair
 					{
 						for (int i = 0; i != boundaryCount; i++)
 						{
-							ptrRemap[i] = NativeArrayExtensions.IndexOf<int, int>(volumeData.boundaryPrevHandle, ptrHandle[i]);
+							ptrRemap[i] = NativeArrayExtensions.IndexOf<ulong, ulong>(volumeData.boundaryPrevHandle, ptrHandle[i]);
 						}
 
 						for (int i = boundaryCount; i != Conf.MAX_BOUNDARIES; i++)
@@ -1893,7 +1893,7 @@ namespace Unity.DemoTeam.Hair
 
 			// update emitters
 			using (var bufRemap = new NativeArray<int>(Conf.MAX_EMITTERS, Allocator.Temp, NativeArrayOptions.ClearMemory))
-			using (var bufHandle = new NativeArray<int>(Conf.MAX_EMITTERS, Allocator.Temp, NativeArrayOptions.ClearMemory))
+			using (var bufHandle = new NativeArray<ulong>(Conf.MAX_EMITTERS, Allocator.Temp, NativeArrayOptions.ClearMemory))
 			using (var bufEmitter = new NativeArray<HairWind.RuntimeEmitter>(Conf.MAX_EMITTERS, Allocator.Temp, NativeArrayOptions.ClearMemory))
 			{
 				CreateCPUBuffer(ref volumeData.emitterPrevHandle, Conf.MAX_EMITTERS, Allocator.Persistent, NativeArrayOptions.ClearMemory);
@@ -1901,7 +1901,7 @@ namespace Unity.DemoTeam.Hair
 				unsafe
 				{
 					var ptrRemap = (int*)bufRemap.GetUnsafePtr();
-					var ptrHandle = (int*)bufHandle.GetUnsafePtr();
+					var ptrHandle = (ulong*)bufHandle.GetUnsafePtr();
 					var ptrEmitter = (HairWind.RuntimeEmitter*)bufEmitter.GetUnsafePtr();
 
 					// gather emitters
@@ -1939,7 +1939,7 @@ namespace Unity.DemoTeam.Hair
 					{
 						for (int i = 0; i != emitterCount; i++)
 						{
-							ptrRemap[i] = NativeArrayExtensions.IndexOf<int, int>(volumeData.emitterPrevHandle, ptrHandle[i]);
+							ptrRemap[i] = NativeArrayExtensions.IndexOf<ulong, ulong>(volumeData.emitterPrevHandle, ptrHandle[i]);
 						}
 
 						for (int i = emitterCount; i != Conf.MAX_EMITTERS; i++)

@@ -109,12 +109,14 @@ namespace Unity.DemoTeam.Hair
 	{
 		public static Hash128 Compute<TObject>(TObject key) where TObject : UnityEngine.Object
 		{
-			return new Hash128((uint)key.GetInstanceID(), 0, 0, 0);
+			ulong id = EntityId.ToULong(key.GetEntityId());
+			return new Hash128((uint)id, (uint)(id >> 32), 0, 0);
 		}
 
 		public static Hash128 Compute(Mesh mesh)
 		{
-			return new Hash128((uint)mesh.GetInstanceID(), 0, 0, 0);//TODO content hash?
+			ulong id = EntityId.ToULong(mesh.GetEntityId());
+			return new Hash128((uint)id, (uint)(id >> 32), 0, 0);//TODO content hash?
 		}
 
 		public static Hash128 Compute(Texture2D texture)
@@ -122,7 +124,8 @@ namespace Unity.DemoTeam.Hair
 #if UNITY_EDITOR
 			return texture.imageContentsHash;
 #else
-			return new Hash128((uint)texture.GetInstanceID(), 0, 0, 0);
+			ulong id = EntityId.ToULong(texture.GetEntityId());
+			return new Hash128((uint)id, (uint)(id >> 32), 0, 0);
 #endif
 		}
 	}

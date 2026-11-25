@@ -33,23 +33,30 @@ namespace Unity.DemoTeam.Hair
 		}
 
 		[Serializable]
+		public struct GroupAssetKey : IEquatable<GroupAssetKey>
+		{
+			public EntityId hairAsset;
+			public int hairAssetGroupIndex;
+
+			public bool Equals(GroupAssetKey other)
+			{
+				return hairAsset == other.hairAsset && hairAssetGroupIndex == other.hairAssetGroupIndex;
+			}
+
+			public override int GetHashCode()
+			{
+				return (hairAsset.GetHashCode() * 397) ^ hairAssetGroupIndex;
+			}
+		}
+
 		public struct GroupAssetReference : IEquatable<GroupAssetReference>
 		{
 			public HairAsset hairAsset;
 			public int hairAssetGroupIndex;
 
-			public ulong GetSortKey()
+			public GroupAssetKey GetGroupAssetKey()
 			{
-				var a = (ulong)hairAsset.GetInstanceID();
-				var b = (ulong)hairAssetGroupIndex;
-				return (a << 32) | b;
-			}
-
-			public ulong GetSortKey48()
-			{
-				var a = (ulong)hairAsset.GetInstanceID();
-				var b = (ulong)hairAssetGroupIndex & 0xffffuL;
-				return (a << 16) | b;
+				return new GroupAssetKey { hairAsset = hairAsset.GetEntityId(), hairAssetGroupIndex = hairAssetGroupIndex };
 			}
 
 			public ref readonly HairAsset.StrandGroup Resolve()
@@ -59,7 +66,7 @@ namespace Unity.DemoTeam.Hair
 
 			bool IEquatable<GroupAssetReference>.Equals(GroupAssetReference other)
 			{
-				return (GetSortKey() == other.GetSortKey());
+				return GetGroupAssetKey().Equals(other.GetGroupAssetKey());
 			}
 		}
 
@@ -422,9 +429,9 @@ namespace Unity.DemoTeam.Hair
 				}
 
 #if HAS_PACKAGE_UNITY_COLLECTIONS_1_3_0
-				using (var groupAssetKeys = new UnsafeParallelHashSet<ulong>(groupAssetKeyCapacity, Allocator.Temp))
+				using (var groupAssetKeys = new UnsafeParallelHashSet<GroupAssetKey>(groupAssetKeyCapacity, Allocator.Temp))
 #else
-				using (var groupAssetKeys = new UnsafeHashSet<ulong>(groupAssetKeyCapacity, Allocator.Temp))
+				using (var groupAssetKeys = new UnsafeHashSet<GroupAssetKey>(groupAssetKeyCapacity, Allocator.Temp))
 #endif
 				{
 					for (int i = 0; i != strandGroupSettings.Length; i++)
@@ -433,7 +440,7 @@ namespace Unity.DemoTeam.Hair
 
 						for (int j = groupAssetReferences.Count - 1; j >= 0; j--)
 						{
-							var groupAssetKey = groupAssetReferences[j].GetSortKey();
+							var groupAssetKey = groupAssetReferences[j].GetGroupAssetKey();
 							if (groupAssetKeys.Contains(groupAssetKey) == false)
 							{
 								groupAssetKeys.Add(groupAssetKey);
@@ -448,23 +455,22 @@ namespace Unity.DemoTeam.Hair
 			}
 
 			// map settings to group instances
-#if true
 #if HAS_PACKAGE_UNITY_COLLECTIONS_1_3_0 && !HAS_PACKAGE_UNITY_COLLECTIONS_2_0_0_UNTIL_2_1_0_EXP_4
-			using (var groupAssetInstancesMap = new UnsafeParallelMultiHashMap<ulong, int>(strandGroupInstances.Length, Allocator.Temp))
+			using (var groupAssetInstancesMap = new UnsafeParallelMultiHashMap<GroupAssetKey, int>(strandGroupInstances.Length, Allocator.Temp))
 #else
-			using (var groupAssetInstancesMap = new UnsafeMultiHashMap<ulong, int>(strandGroupInstances.Length, Allocator.Temp))
+			using (var groupAssetInstancesMap = new UnsafeMultiHashMap<GroupAssetKey, int>(strandGroupInstances.Length, Allocator.Temp))
 #endif
 			{
 				for (int i = 0; i != strandGroupInstances.Length; i++)
 				{
-					groupAssetInstancesMap.Add(strandGroupInstances[i].groupAssetReference.GetSortKey(), i);
+					groupAssetInstancesMap.Add(strandGroupInstances[i].groupAssetReference.GetGroupAssetKey(), i);
 				}
 
 				for (int i = 0; i != strandGroupSettings.Length; i++)
 				{
 					foreach (var groupAssetReference in strandGroupSettings[i].groupAssetReferences)
 					{
-						var groupAssetKey = groupAssetReference.GetSortKey();
+						var groupAssetKey = groupAssetReference.GetGroupAssetKey();
 						if (groupAssetInstancesMap.TryGetFirstValue(groupAssetKey, out var j, out var iterator))
 						{
 							do { strandGroupInstances[j].settingsIndex = i; }
@@ -473,46 +479,6 @@ namespace Unity.DemoTeam.Hair
 					}
 				}
 			}
-#else// alt. path without multihashmap
-			unsafe
-			{
-				using (var sortedGroupInstances = new NativeArray<ulong>(strandGroupInstances.Length, Allocator.Temp, NativeArrayOptions.UninitializedMemory))
-				{
-					var sortedGroupInstancesPtr = (ulong*)sortedGroupInstances.GetUnsafePtr();
-
-					for (int i = 0; i != strandGroupInstances.Length; i++)
-					{
-						var groupAssetKey = (strandGroupInstances[i].groupAssetReference.GetSortKey48() << 16);
-						{
-							sortedGroupInstancesPtr[i] = groupAssetKey | ((ulong)i & 0xffffuL);
-						}
-					}
-
-					sortedGroupInstances.Sort();
-
-					for (int i = 0; i != strandGroupSettings.Length; i++)
-					{
-						foreach (var groupAssetReference in strandGroupSettings[i].groupAssetReferences)
-						{
-							var groupAssetKey = groupAssetReference.GetSortKey48() << 16;
-							var groupAssetMask = (~0uL) << 16;
-
-							var j = sortedGroupInstances.BinarySearch(groupAssetKey);
-							if (j < 0)
-								j = ~j;
-
-							while (j < sortedGroupInstances.Length)
-							{
-								if ((sortedGroupInstancesPtr[j] & groupAssetMask) != groupAssetKey)
-									break;
-
-								strandGroupInstances[sortedGroupInstancesPtr[j++] & 0xffffuL].settingsIndex = i;
-							}
-						}
-					}
-				}
-			}
-#endif
 		}
 
 		public void AssignStrandGroupSettings(int settingsIndex, int instanceIndex)
@@ -644,7 +610,8 @@ namespace Unity.DemoTeam.Hair
 							var attachmentTarget = settingsSkinning.rootsAttachTarget;
 							if (attachmentTarget != null && attachmentTarget.isActiveAndEnabled && attachmentTarget.executeOnGPU)
 							{
-								hash.Append(attachmentTarget.GetInstanceID());
+								var attachmentTargetId = attachmentTarget.GetEntityId();
+								hash.Append(ref attachmentTargetId);
 							}
 						}
 					}
@@ -1195,7 +1162,7 @@ namespace Unity.DemoTeam.Hair
 						rparams.lightProbeProxyVolume = null;
 						rparams.overrideSceneCullingMask = false;
 						rparams.sceneCullingMask = 0uL;
-						rparams.instanceID = 0;
+						rparams.entityId = EntityId.None;
 
 						*/
 
@@ -1207,7 +1174,7 @@ namespace Unity.DemoTeam.Hair
 						rparams.sceneCullingMask = gameObject.sceneCullingMask;
 						rparams.overrideSceneCullingMask = true;
 #if UNITY_2023_2_OR_NEWER
-						rparams.instanceID = this.GetInstanceID();
+						rparams.entityId = this.GetEntityId();
 #endif
 					}
 
@@ -1264,7 +1231,7 @@ namespace Unity.DemoTeam.Hair
 					rparams.lightProbeProxyVolume = null;
 					rparams.overrideSceneCullingMask = false;
 					rparams.sceneCullingMask = 0uL;
-					rparams.instanceID = 0;
+					rparams.entityId = EntityId.None;
 
 					*/
 

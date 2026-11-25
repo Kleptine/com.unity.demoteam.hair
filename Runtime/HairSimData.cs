@@ -453,12 +453,12 @@ namespace Unity.DemoTeam.Hair
 			public VolumeBuffers<HairSimUtility.AsyncReadbackBuffer> buffersReadback;
 
 			// data accessible by CPU
-			public NativeArray<int> boundaryPrevHandle;
+			public NativeArray<ulong> boundaryPrevHandle;
 			public NativeArray<Matrix4x4> boundaryPrevMatrix;
 			public int boundaryCount;
 			public int boundaryCountDiscard;
 
-			public NativeArray<int> emitterPrevHandle;
+			public NativeArray<ulong> emitterPrevHandle;
 			public int emitterCount;
 			public int emitterCountDiscard;
 		}

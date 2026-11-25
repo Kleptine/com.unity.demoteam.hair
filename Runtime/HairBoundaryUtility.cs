@@ -12,7 +12,7 @@ namespace Unity.DemoTeam.Hair
 		public bool TryGetComponentData(Component component, ref HairBoundary.RuntimeData data)
 			=> HairBoundary.TryGetComponentData(component, ref data);
 
-		public int ResolveDataHandle(in HairBoundary.RuntimeData data)
+		public ulong ResolveDataHandle(in HairBoundary.RuntimeData data)
 			=> data.xform.handle;
 		public float ResolveDataDistance(in HairBoundary.RuntimeData data, in Vector3 p)
 			=> HairBoundaryUtility.SdBoundary(p, data);

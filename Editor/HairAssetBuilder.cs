@@ -130,7 +130,8 @@ namespace Unity.DemoTeam.Hair
 
 				for (int i = 0; i != hairAsset.strandGroups.Length; i++)
 				{
-					hash.Append(hairAsset.strandGroups[i].meshAssetRoots.GetInstanceID());
+					var meshAssetRootsId = hairAsset.strandGroups[i].meshAssetRoots.GetEntityId();
+					hash.Append(ref meshAssetRootsId);
 					hash.Append(hairAsset.strandGroups[i].particlePosition);
 				}
 
