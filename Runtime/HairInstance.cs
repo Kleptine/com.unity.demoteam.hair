@@ -34,17 +34,17 @@ namespace Unity.DemoTeam.Hair
 
 		public struct GroupAssetKey : IEquatable<GroupAssetKey>
 		{
-			public EntityId hairAsset;
+			public EntityId hairAssetId;
 			public int hairAssetGroupIndex;
 
 			public bool Equals(GroupAssetKey other)
 			{
-				return hairAsset == other.hairAsset && hairAssetGroupIndex == other.hairAssetGroupIndex;
+				return hairAssetId == other.hairAssetId && hairAssetGroupIndex == other.hairAssetGroupIndex;
 			}
 
 			public override int GetHashCode()
 			{
-				return (hairAsset.GetHashCode() * 397) ^ hairAssetGroupIndex;
+				return (hairAssetId.GetHashCode() * 397) ^ hairAssetGroupIndex;
 			}
 		}
 
@@ -56,7 +56,7 @@ namespace Unity.DemoTeam.Hair
 
 			public GroupAssetKey GetGroupAssetKey()
 			{
-				return new GroupAssetKey { hairAsset = hairAsset.GetEntityId(), hairAssetGroupIndex = hairAssetGroupIndex };
+				return new GroupAssetKey { hairAssetId = hairAsset.GetEntityId(), hairAssetGroupIndex = hairAssetGroupIndex };
 			}
 
 			public ref readonly HairAsset.StrandGroup Resolve()
