@@ -32,7 +32,6 @@ namespace Unity.DemoTeam.Hair
 			public bool hairAssetQuickEdit;
 		}
 
-		[Serializable]
 		public struct GroupAssetKey : IEquatable<GroupAssetKey>
 		{
 			public EntityId hairAsset;
@@ -49,6 +48,7 @@ namespace Unity.DemoTeam.Hair
 			}
 		}
 
+		[Serializable]
 		public struct GroupAssetReference : IEquatable<GroupAssetReference>
 		{
 			public HairAsset hairAsset;
